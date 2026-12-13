@@ -5,7 +5,7 @@ import java.util.concurrent.Semaphore;
 
 public class GestorColas {
     private ArrayList<ArrayList<Comprador>> colas;
-
+    private int maxCola = 10;
     private Semaphore semaforoCompradores;
     private Semaphore semaforoColas;
 
@@ -16,15 +16,58 @@ public class GestorColas {
         this.semaforoColas = new Semaphore(1);
     }
 
-}
+    public ArrayList<ArrayList<Comprador>> crearColas(int numColas) {
 
-public ArrayList<ArrayList<Comprador>> crearColas(int numColas) {
+        ArrayList<ArrayList<Comprador>> colas = new ArrayList<>();
 
-    ArrayList<ArrayList<Comprador>> colas = new ArrayList<>();
+        for (int i = 0; i < numColas; i++) {
+            colas.add(new ArrayList<Comprador>());
+        }
 
-    for (int i = 0; i < numColas; i++) {
-        colas.add(new ArrayList<Comprador>());
+        return colas;
     }
 
-    return colas;
+    public boolean anadirComprador(Comprador comprador) throws InterruptedException {
+        semaforoColas.acquire();
+        try {
+
+            for (ArrayList<Comprador> cola : colas) {
+                if (cola.size() < this.maxCola) {
+                    cola.add(comprador);
+                    semaforoCompradores.release();
+                    return true;
+                }
+            }
+            return false;
+        } finally {
+            semaforoColas.release();
+        }
+    }
+
+    public Comprador obtenerComprador() throws InterruptedException {
+
+        Comprador comprador;
+
+        semaforoCompradores.acquire();
+        semaforoColas.acquire();
+
+        try {
+
+            for (ArrayList<Comprador> cola : colas) {
+
+                if (cola.size() > 0) {
+
+                    comprador = cola.get(0);
+                    cola.remove(0);
+
+                    return comprador;
+                }
+            }
+
+            return null;
+
+        } finally {
+            semaforoColas.release();
+        }
+    }
 }
