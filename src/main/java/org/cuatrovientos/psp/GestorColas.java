@@ -5,13 +5,13 @@ import java.util.concurrent.Semaphore;
 
 public class GestorColas {
     private ArrayList<ArrayList<Comprador>> colas;
-    private int maxCola = 10;
+    private int maxCompradoresCola;
     private Semaphore semaforoCompradores;
     private Semaphore semaforoColas;
 
-    public GestorColas(int numColas) {
+    public GestorColas(int numColas, int maxCompradoresCola) {
         this.colas = crearColas(numColas);
-
+        this.maxCompradoresCola = maxCompradoresCola;
         this.semaforoCompradores = new Semaphore(0);
         this.semaforoColas = new Semaphore(1);
     }
@@ -32,7 +32,7 @@ public class GestorColas {
         try {
 
             for (ArrayList<Comprador> cola : colas) {
-                if (cola.size() < this.maxCola) {
+                if (cola.size() < this.maxCompradoresCola) {
                     cola.add(comprador);
                     semaforoCompradores.release();
                     return true;
