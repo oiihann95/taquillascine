@@ -19,8 +19,9 @@ public class GeneradorCompradores extends Thread {
     @Override
     public void run() {
         Random random = new Random();
-
-        while (true) {
+        long horaInicio = System.currentTimeMillis();
+        while (System.currentTimeMillis() - horaInicio < (Configuracion.TIEMPO_SIMULACION * 60 * 1000)
+                / Configuracion.FACTOR_SIMULACION) {
             Comprador comprador = new Comprador(idComprador);
             this.idComprador++;
 
@@ -35,12 +36,17 @@ public class GeneradorCompradores extends Thread {
 
                 int tiempoEspera = random.nextInt(tiempoMaximo - tiempoMinimo + 1) + tiempoMinimo;
 
-                Thread.sleep(tiempoEspera * 1000);
+                Thread.sleep((tiempoEspera * 1000) / Configuracion.FACTOR_SIMULACION);
 
             } catch (InterruptedException e) {
                 System.out.println("Generador de compradores interrumpido.");
                 break;
             }
+        }
+        try {
+            gestorColas.finalizarGenerador(Configuracion.NUM_TAQUILLAS);
+        } catch (InterruptedException e) {
+            System.out.println("Error al finalizar el generador.");
         }
     }
 }

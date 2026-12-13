@@ -7,6 +7,9 @@ public class Cine {
     private Semaphore semaforoEntradas;
     private int entradasDisponibles;
 
+    private int entradasVendidas = 0;
+    private int compradoresSinEntrada = 0;
+
     public Cine(int numAsientos) {
         this.semaforoEntradas = new Semaphore(1);
         this.entradasDisponibles = numAsientos;
@@ -18,12 +21,22 @@ public class Cine {
         try {
             if (entradasDisponibles > 0) {
                 entradasDisponibles--;
+                entradasVendidas++;
                 return true;
+            } else {
+                compradoresSinEntrada++;
+                return false;
             }
-
-            return false;
         } finally {
             semaforoEntradas.release();
         }
+    }
+
+    public int getEntradasVendidas() {
+        return entradasVendidas;
+    }
+
+    public int getCompradoresSinEntrada() {
+        return compradoresSinEntrada;
     }
 }

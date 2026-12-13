@@ -16,9 +16,14 @@ public class Taquilla extends Thread {
 
     @Override
     public void run() {
+
         while (true) {
             try {
                 Comprador comprador = this.gestorColas.obtenerComprador();
+
+                if (comprador == null) {
+                    break;
+                }
 
                 System.out.println("Taquilla " + id + " está atendiendo al comprador " + comprador.getId());
 
@@ -37,13 +42,15 @@ public class Taquilla extends Thread {
                 break;
             }
         }
+
+        System.out.println("Taquilla " + id + " ha cerrado.");
     }
 
     public void atenderComprador() throws InterruptedException {
         Random random = new Random();
 
-        int tiempoVenta = random.nextInt(11) + 20;
+        int tiempoVenta = random.nextInt(Configuracion.TIEMPO_MINIMO_VENTA, Configuracion.TIEMPO_MAXIMO_VENTA + 1);
 
-        Thread.sleep(tiempoVenta * 1000);
+        Thread.sleep((tiempoVenta * 1000) / Configuracion.FACTOR_SIMULACION);
     }
 }

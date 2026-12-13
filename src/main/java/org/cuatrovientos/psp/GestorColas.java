@@ -8,6 +8,8 @@ public class GestorColas {
     private int maxCompradoresCola;
     private Semaphore semaforoCompradores;
     private Semaphore semaforoColas;
+    private boolean generadorTerminado = false;
+    private int compradoresRechazados = 0;
 
     public GestorColas(int numColas, int maxCompradoresCola) {
         this.colas = crearColas(numColas);
@@ -38,6 +40,7 @@ public class GestorColas {
                     return true;
                 }
             }
+            compradoresRechazados++;
             return false;
         } finally {
             semaforoColas.release();
@@ -46,22 +49,20 @@ public class GestorColas {
 
     public Comprador obtenerComprador() throws InterruptedException {
 
-        Comprador comprador;
-
         semaforoCompradores.acquire();
         semaforoColas.acquire();
 
         try {
-
             for (ArrayList<Comprador> cola : colas) {
-
                 if (cola.size() > 0) {
-
-                    comprador = cola.get(0);
+                    Comprador comprador = cola.get(0);
                     cola.remove(0);
-
                     return comprador;
                 }
+            }
+
+            if (generadorTerminado) {
+                return null;
             }
 
             return null;
@@ -69,5 +70,24 @@ public class GestorColas {
         } finally {
             semaforoColas.release();
         }
+    }
+
+    public void finalizarGenerador(int numTaquillas) throws InterruptedException {
+
+        semaforoColas.acquire();
+
+        try {
+            this.generadorTerminado = true;
+        } finally {
+            semaforoColas.release();
+        }
+
+        for (int i = 0; i < numTaquillas; i++) {
+            semaforoCompradores.release();
+        }
+    }
+
+    public int getCompradoresRechazados() {
+        return compradoresRechazados;
     }
 }
